@@ -4,7 +4,12 @@ create table users(
     email varchar(255) unique not null,
     password varchar(255) not null,
     role varchar(20) not null default 'customer' check( role in ('customer','admin')),
-    created_at timestamp default current_timestamp
+
+    email_verified boolean not null default FALSE,
+    email_otp_hash varchar(255),
+    email_otp_expires TIMESTAMP,
+    otp_send_at TIMESTAMP,
+    created_at timestamp default current_timestamp,
 );
 
 create table cart(

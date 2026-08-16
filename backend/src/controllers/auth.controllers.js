@@ -1,5 +1,8 @@
 import { getuserbyemail } from "../models/user.models.js";
+import { createuser } from "../models/user.models.js";
+import { sendOtp } from "../services/email.services.js";
 import bcrypt from "bcrypt";
+import crypto from"crypto"
 export const user_login = async(req,res)=>{
   try{
     const {email,password}=req.body;
@@ -43,9 +46,40 @@ export const user_registration = async (req,res) =>{
                message: "Invalid email format"
             });
         }
+        const existingUser = await getuserbyemail(email);
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "Email already registered"
+            });
+        }
+        const passwordRegex =/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+        if (!passwordRegex.test(password)) {
+        return res.status(400).json({
+            message: "Password must contain at least 8 characters, uppercase, lowercase, number and special character"
+        });
+        }
+
+        const hashedpassword=await bcrypt.hash(password,10);
         const otp = crypto.randomInt(100000, 1000000);
+        const hashedOtp= await bcrypt.hash(string(otp),10);
+        const otpExpires=new Date(Date.now() + 10*60*1000);
+        const otpSendAt=new Date();
         await sendOTP(email, otp);
+        const user=await createuser(
+            name,
+            email,
+            hashedpassword,
+            hashedOtp,
+            otpExpires,
+            otpSendAt
+        );
     }catch(error){
-        console.error()
+        console.error("registration failed:",error);
+
+        return res.status(500).json({
+            message:"Internal Server Error"
+        });
     }
 };
