@@ -66,7 +66,6 @@ export const user_registration = async (req,res) =>{
         const hashedOtp= await bcrypt.hash(string(otp),10);
         const otpExpires=new Date(Date.now() + 10*60*1000);
         const otpSendAt=new Date();
-        await sendOTP(email, otp);
         const user=await createuser(
             name,
             email,
@@ -75,9 +74,43 @@ export const user_registration = async (req,res) =>{
             otpExpires,
             otpSendAt
         );
+        await sendOtp(email, otp);
+        return res.status(200).json({
+            message:"user created successfuly"
+        });
     }catch(error){
         console.error("registration failed:",error);
 
+        return res.status(500).json({
+            message:"Internal Server Error"
+        });
+    }
+
+};
+
+export const otp_verification=async (req,res) =>{
+    try{
+        const user=req.body;
+        const registered_user=await getuserbyemail(user.email);
+        if(!registered_user)
+        {
+            return res.status(404).json({
+                message:"user did not exist"
+            });
+        }
+        const valid_or_not=await bcrypt.compare(String(user.otp),registered_user.email_otp_hash);
+        if(!valid_or_not)
+        {
+            return res.status(401).json({
+                message:"wrong otp entered"
+            });
+        }
+        const verify=await user_verification(registered_user.id);
+        return res.status(200).json({
+            message:"user verified successfully"
+        });
+    }catch(error){
+        console.error("Verification error",error)
         return res.status(500).json({
             message:"Internal Server Error"
         });
