@@ -7,13 +7,16 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
+    "start": "nodemon app.js",
     "test": "sujal anjan"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "nodemailer": "^9.0.5",
+    "nodemon": "^3.1.14",
     "pg": "^8.23.0"
   }
 }

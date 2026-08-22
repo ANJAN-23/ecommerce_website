@@ -4,6 +4,6 @@ import {user_login,user_registration,otp_verification} from "../controllers/auth
 const router=express.Router();
 router.post("/register",user_registration);
 router.post("/login",user_login);
-router.post("/otp-verify",otp_verification);
+router.post("/otp_verify",otp_verification);
 
 export default router;
